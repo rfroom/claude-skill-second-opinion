@@ -32,13 +32,34 @@ Install at least one of these CLI tools:
 
 ## How to Query
 
-### Gemini CLI (Second Opinion)
+### Using the Helper Script (Recommended)
 ```bash
-gemini -o text "YOUR_QUESTION_HERE"
+# Basic usage
+python scripts/query_ai.py gemini "YOUR_QUESTION_HERE"
+python scripts/query_ai.py codex "YOUR_QUESTION_HERE"
+python scripts/query_ai.py both "YOUR_QUESTION_HERE"
+
+# With custom timeout (max 300 seconds)
+python scripts/query_ai.py gemini "YOUR_QUESTION" --timeout 180
+
+# With custom retry count (max 5 retries)
+python scripts/query_ai.py codex "YOUR_QUESTION" --retries 3
+
+# Both options combined
+python scripts/query_ai.py both "YOUR_QUESTION" --timeout 180 --retries 3
 ```
 
-### Codex CLI (Third Opinion)
+### Environment Variables
+Configure defaults via environment variables:
+- `SECOND_OPINION_TIMEOUT` - Default timeout in seconds (default: 120, max: 300)
+- `SECOND_OPINION_RETRIES` - Default retry count (default: 2, max: 5)
+
+### Direct CLI Commands
 ```bash
+# Gemini CLI
+gemini -o text "YOUR_QUESTION_HERE"
+
+# Codex CLI
 codex exec --dangerously-bypass-approvals-and-sandbox -o /tmp/codex_response.txt "YOUR_QUESTION_HERE" && cat /tmp/codex_response.txt
 ```
 
@@ -98,6 +119,21 @@ User: "get all opinions on this architecture decision"
 
 Action: Query both Gemini and Codex, then compare their responses
 
+## Error Handling
+
+The script handles various error conditions with automatic retry for transient failures:
+
+| Error Type | Retryable | Description |
+|------------|-----------|-------------|
+| CLI not found | No | Install the required CLI tool |
+| Timeout | Yes | Query took too long, increase --timeout |
+| Rate limited | Yes | API quota exceeded, wait and retry |
+| Network error | Yes | Connection issues, check internet |
+| Permission denied | No | Check API credentials |
+| Invalid response | No | CLI returned empty response |
+
+Retries use exponential backoff: 1s, 2s, 4s, etc.
+
 ## Best Practices
 
 1. **Be specific**: Include the exact code or decision needing review
@@ -105,3 +141,4 @@ Action: Query both Gemini and Codex, then compare their responses
 3. **Ask focused questions**: One topic per query
 4. **Compare all perspectives**: Your analysis + second + third opinions
 5. **Synthesize**: Identify common themes and notable disagreements
+6. **Use appropriate timeouts**: Complex queries may need longer timeouts (--timeout 180)

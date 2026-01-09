@@ -109,7 +109,7 @@ Claude: [Queries Codex with the code and error context]
 
 ## Configuration
 
-The skill uses these CLI commands:
+### CLI Commands
 
 ```bash
 # Gemini
@@ -119,7 +119,25 @@ gemini -o text "YOUR_QUESTION"
 codex exec --dangerously-bypass-approvals-and-sandbox -o /tmp/codex_response.txt "YOUR_QUESTION"
 ```
 
-Timeout: 120 seconds per query.
+### Timeout and Retry Settings
+
+Default timeout: 120 seconds per query (max: 300 seconds)
+Default retries: 2 (max: 5)
+
+Configure via command-line options:
+```bash
+python scripts/query_ai.py gemini "question" --timeout 180 --retries 3
+```
+
+Or via environment variables:
+```bash
+export SECOND_OPINION_TIMEOUT=180
+export SECOND_OPINION_RETRIES=3
+```
+
+### Error Handling
+
+The script automatically retries on transient failures (timeouts, rate limits, network errors) with exponential backoff.
 
 ## Contributing
 
